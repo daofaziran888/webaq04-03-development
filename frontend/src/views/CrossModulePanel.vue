@@ -84,7 +84,10 @@
 
     <!-- 4. 接头熔接损耗 -->
     <details class="flow-section">
-      <summary>接头记录 → 光缆区段 熔接损耗统计</summary>
+      <summary>
+        接头记录 → 光缆区段 熔接损耗统计
+        <RouterLink class="flow-link" to="/splice-exceed" data-testid="goto-exceed-view">打开超标查证视图</RouterLink>
+      </summary>
       <table class="data-table">
         <thead>
           <tr><th>接头编号</th><th>熔接损耗(dB)</th><th>归属区段</th><th>累积损耗(dB)</th></tr>
@@ -326,6 +329,11 @@ onMounted(() => {
   background: #e6ede7;
   border-radius: 8px 8px 0 0;
   user-select: none;
+}
+.flow-link {
+  float: right;
+  font-weight: 500;
+  font-size: 13px;
 }
 .flow-section table {
   margin: 0;

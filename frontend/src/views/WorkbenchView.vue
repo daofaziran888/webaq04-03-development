@@ -22,6 +22,8 @@
       </article>
     </div>
 
+    <SpliceReviewBoard v-if="reviewMode" :mode="reviewMode" @changed="reload" />
+
     <p class="status-legend">
       <span v-for="item in statusSummary" :key="item.status" class="legend-item">
         {{ item.status }}：{{ item.count }}
@@ -104,9 +106,13 @@ import {
   runAction as applyAction,
 } from '@/api/local-service'
 import type { EntryRow } from '@/data/types'
+import SpliceReviewBoard from './SpliceReviewBoard.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
+// 接头与光时域测试两个工作台共享复查待办看板，角色按钮按模式区分。
+const reviewMode: 'splice' | 'ot' | null =
+  props.moduleKey === 'splice' ? 'splice' : props.moduleKey === 'ot' ? 'ot' : null
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')

@@ -13,10 +13,15 @@
 .
 ├── frontend/                 Vue 3 + Vite + TypeScript 前端（唯一运行单元）
 │   ├── src/views/WorkbenchView.vue|tsx  全部模块共享工作台
+│   ├── src/views/SpliceExceedView.vue   接头熔接损耗超标查证视图（/splice-exceed）
+│   ├── src/views/SpliceReviewBoard.vue  接头/光时域工作台共用的复查待办看板
 │   ├── src/domain/           每个模块独立数据计算与状态逻辑
+│   ├── src/domain/splice-review.ts      超标查证与光时域复查领域规则（纯函数）
 │   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
+│   ├── src/api/review-service.ts  复查待办：发起、接手、更正、补证、办结编排
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
+├── e2e-check/                CDP 驱动的生产版端到端核验脚本（Chromium 390×844）
 ├── .gitignore
 └── docker-compose.yml
 ```
@@ -70,3 +75,21 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `fiber-patrol-desk:entries` 这一项，或调用 `resetModule(模块)`。
+
+## 接头熔接损耗超标查证与光时域复查
+
+- 超标查证视图（导航「接头超标查证」或 `/splice-exceed`）列出实际接头及有效读数，
+  熔接损耗严格大于 0.5 dB 的接头置顶；空白、非数字读数归入无效读数，不参与超标判定。
+  首条超标接头默认展开超标原因，窄视口下从文档顶部 900px 内即可发起光时域测试复查。
+- 复查待办独立持久化在 `fiber-patrol-desk:splice-reviews`，不改动既有接头记录的数据结构，
+  跨模块复查与原 18 个模块完全兼容；接头记录的读数更正仍写回同一条接头。
+- 每笔复查有固定接手号（RC-0001 起）。测试员在光时域测试工作台凭接手号接手，
+  并发领取只生效一次；关闭页面再开，在办与已完成结果都能凭原接手号分别查到。
+- 复查锁定「本次区段 + 同一接头」，同区段另一接头的读数不能抵充；读数被更正后，
+  原读数在复查单内失效留痕，不能再直接形成完成记录。
+- 两条办结路径：测试工作台可查证同一接头的更正读数时，测试员「确认更正」继续办理；
+  仍需现场重新核对时，更正人在接头工作台凭原接手号接回复查并补证，再由测试员办结。
+  已完成复测永久回查当时确认的读数与办理方式。
+- 单元测试：`cd frontend && npm test`（含 `tests/splice-review.test.ts`）。
+- 生产版端到端核验：`cd frontend && npm run build && npx vite preview --port 4173`，
+  再在 `e2e-check/` 下执行 `node browser-check.mjs`（需要本机 Chromium）。
